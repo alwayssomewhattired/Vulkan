@@ -46,8 +46,8 @@ public:
 		uint64_t indexOffset;
 		uint64_t meshOffset;
 
-		uint64_t skeletonOffset;
-		uint64_t animationOffset;
+		//uint64_t skeletonOffset;
+		//uint64_t animationOffset;
 
 		CacheVec3 center;
 		CacheVec3 extents;
@@ -56,8 +56,6 @@ public:
 	struct MeshEntry {
 		uint32_t meshIndex;
 		uint32_t indexCount;
-
-		//uint32_t materialIndex;
 	};
 
 
@@ -65,6 +63,7 @@ public:
 	void loadCache(std::string originalPath, std::string cachePath, ItemInterface& item);
 	void writeCache(std::string originalPath, std::string cachePath, ItemInterface& item);
 	bool cacheExists(const std::string path);
+	void deleteCache(const std::string cachePath);
 
 private:
 	Buffer& m_Buffer;

@@ -45,6 +45,8 @@ struct ItemInterface {
 
 	MeshData meshData;
 
+	uint32_t vertexCount = 0;
+	uint32_t indexCount = 0;
 
 	struct MaterialData {
 

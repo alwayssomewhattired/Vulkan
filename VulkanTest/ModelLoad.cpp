@@ -57,26 +57,29 @@ glm::quat ModelLoad::convert(const aiQuaternion& q)
 	return glm::quat(q.w, q.x, q.y, q.z);
 }
 
-void ModelLoad::indexExtractor(aiMesh* mesh, const uint32_t globalVertexOffset)
+// | modifies indices to match its place in our global buffer
+void ModelLoad::indexExtractor(aiMesh* mesh, ItemInterface& item, uint32_t currentGlobalVerticesSize)
 {
 	auto& globalIndices = m_Buffer.globalIndices;
+
 	for (uint32_t i = 0; i < mesh->mNumFaces; i++) {
 		const aiFace& face = mesh->mFaces[i];
 		for (uint32_t j = 0; j < face.mNumIndices; j++) {
-			auto finalIndex = face.mIndices[j] + globalVertexOffset;
-			//itemIndices.push_back(finalIndex);
+			auto finalIndex = face.mIndices[j] + currentGlobalVerticesSize;
 			globalIndices.push_back(finalIndex);
 		}
 	}
+
 }
 
-void ModelLoad::vertexExtractor(aiMesh* mesh, ItemInterface& item, const uint32_t globalVertexOffset)
+void ModelLoad::vertexExtractor(aiMesh* mesh, ItemInterface& item)
 {
 	auto& globalVertices = m_Buffer.globalVertices;
 
 	glm::vec3 min(FLT_MAX);
 	glm::vec3 max(-FLT_MAX);
-	static uint32_t globalVerticesIndex = 0;
+
+	item.meshData.vertexCount.push_back(mesh->mNumVertices);
 
 	for (uint32_t i = 0; i < mesh->mNumVertices; i++) {
 
@@ -134,13 +137,9 @@ void ModelLoad::vertexExtractor(aiMesh* mesh, ItemInterface& item, const uint32_
 		max.y = std::max(max.y, vertex.pos.y);
 		max.z = std::max(max.z, vertex.pos.z);
 
-		//itemVertices.push_back(vertex);
-
 		globalVertices.push_back(std::move(vertex));
-		globalVerticesIndex++;
 
 	}
-	std::cout << "gargonalog\n";
 
 	glm::vec3 center = (min + max) * 0.5f;
 	glm::vec3 extents = (max - min) * 0.5f;
@@ -156,100 +155,6 @@ void ModelLoad::modelFileParse(
 	std::vector<Vertex>& globalVertices, VkIndexType& indexType, std::vector<uint32_t>& globalIndices,
 	ItemInterface& classReference, const uint32_t meshOffset, const uint32_t globalVertexOffset) 
 {
-
-	// | For cache
-	//auto& itemVertices = classReference.meshData.vertices[meshOffset];
-	//auto& itemIndices = classReference.meshData.indices[meshOffset];
-
-	//itemVertices.reserve(mesh->mNumVertices);
-	//itemIndices.reserve(mesh->mNumFaces * 3);
-	// | END CACHE SEGMENT
-
-	//glm::vec3 min(FLT_MAX);
-	//glm::vec3 max(-FLT_MAX);
-	//static uint32_t globalVerticesIndex = 0;
-
-	//for (uint32_t i = 0; i < mesh->mNumVertices; i++) {
-
-	//	Vertex vertex{};
-	//	vertex.pos = {
-	//		mesh->mVertices[i].x,
-	//		mesh->mVertices[i].y,
-	//		mesh->mVertices[i].z
-	//	};
-
-	//	vertex.normal = {
-	//		mesh->mNormals[i].x,
-	//		mesh->mNormals[i].y,
-	//		mesh->mNormals[i].z
-	//	};
-
-	//	if (mesh->mTextureCoords[0]) {
-	//		vertex.texCoord = {
-	//			mesh->mTextureCoords[0][i].x,
-	//			mesh->mTextureCoords[0][i].y
-	//		};
-	//	}
-
-	//	// | default color (white)
-	//	vertex.color = glm::vec3(1.0f);
-
-	//	if (mesh->mTangents) {
-	//		vertex.tangent = {
-	//			mesh->mTangents[i].x,
-	//			mesh->mTangents[i].y,
-	//			mesh->mTangents[i].z
-	//		};
-	//	}
-	//	else {
-	//		vertex.tangent = { 0.0f, 0.0f, 0.0f };
-	//	}
-
-	//	if (mesh->mBitangents) {
-	//		vertex.bitangent = {
-	//			mesh->mBitangents[i].x,
-	//			mesh->mBitangents[i].y,
-	//			mesh->mBitangents[i].z
-	//		};
-	//	}
-	//	else {
-	//		vertex.bitangent = { 0.0f, 0.0f, 0.0f };
-	//	}
-
-
-	//	min.x = std::min(min.x, vertex.pos.x);
-	//	min.y = std::min(min.y, vertex.pos.y);
-	//	min.z = std::min(min.z, vertex.pos.z);
-
-	//	max.x = std::max(max.x, vertex.pos.x);
-	//	max.y = std::max(max.y, vertex.pos.y);
-	//	max.z = std::max(max.z, vertex.pos.z);
-
-	//	//itemVertices.push_back(vertex);
-
-	//	globalVertices.push_back(std::move(vertex));
-	//	globalVerticesIndex++;
-
-	//}
-	//std::cout << "gargonalog\n";
-
-	//glm::vec3 center = (min + max) * 0.5f;
-	//glm::vec3 extents = (max - min) * 0.5f;
-
-	//classReference.center = center;
-	//classReference.extents = extents;
-
-	//for (uint32_t i = 0; i < mesh->mNumFaces; i++) {
-	//	const aiFace& face = mesh->mFaces[i];
-	//	for (uint32_t j = 0; j < face.mNumIndices; j++) {
-	//		auto finalIndex = face.mIndices[j] + globalVertexOffset;
-	//		//itemIndices.push_back(finalIndex);
-	//		globalIndices.push_back(finalIndex);
-	//	}
-	//}
-
-
-
 	// | bones
 
 	auto& bones = m_Animator.globalSkeleton.bones;
@@ -277,6 +182,7 @@ void ModelLoad::modelFileParse(
 		else
 		{
 			globalBoneIndex = boneMap[name];
+
 		}
 
 		// process vertex weights
@@ -286,7 +192,11 @@ void ModelLoad::modelFileParse(
 			int vertexID = weight.mVertexId;
 			float value = weight.mWeight;
 
+			//std::cout << globalVertexOffset << "\n";
+			//std::cout << globalVertices.size() << "\n";
+			//std::cout << vertexID << "\n";
 			addBoneWeight(globalVertices[vertexID + globalVertexOffset], globalBoneIndex, value);
+			//std::cout << "fuck you \n";
 		}
 	}
 	classReference.skeleton.count = bones.size() - classReference.skeleton.offset;
@@ -366,6 +276,88 @@ void ModelLoad::addBoneWeight(Vertex& v, int boneID, float weight) {
 	}
 }
 
+void ModelLoad::loadModel(const std::string& path, ItemInterface& classReference, const bool isCache) {
+
+	auto& globalVertices = m_Buffer.globalVertices;
+	uint32_t& globalVertexOffsetTracker = m_Buffer.globalVertexOffsetTracker;
+	//std::cout << globalVertexOffsetTracker << "\n" << globalVertices.size() << "\n";
+
+	uint32_t& globalIndexOffsetTracker = m_Buffer.globalIndexOffsetTracker;
+	auto& globalIndices = m_Buffer.globalIndices;
+	VkIndexType indexType = Constants::INDEX_TYPE;
+
+	Assimp::Importer importer;
+
+	const aiScene* scene = importer.ReadFile(
+		path,
+		aiProcess_Triangulate |
+		aiProcess_GenNormals |
+		aiProcess_CalcTangentSpace |
+		aiProcess_JoinIdenticalVertices |
+		aiProcess_FlipUVs |
+		aiProcess_LimitBoneWeights
+	);
+
+	if (!scene || !scene->HasMeshes()) {
+		throw std::runtime_error(importer.GetErrorString());
+	}
+	classReference.materialData.itemMaterials.resize(scene->mNumMaterials);
+
+	size_t totalSceneVertices = 0;
+	size_t totalSceneIndices = 0;
+
+
+	for (uint32_t i = 0; i < scene->mNumMeshes; i++) {
+		totalSceneVertices += scene->mMeshes[i]->mNumVertices;
+		totalSceneIndices += scene->mMeshes[i]->mNumFaces * 3;
+	}
+
+	classReference.vertexCount = totalSceneVertices;
+	classReference.indexCount = totalSceneIndices;
+
+	//std::cout << totalSceneVertices << "\n" << scene->m
+
+
+	for (uint32_t i = 0; i < scene->mNumMeshes; i++) {
+
+		aiMesh* mesh = scene->mMeshes[i];
+
+		// | zero because we offset globalIndices instead
+		classReference.meshData.vertexOffset.push_back(0);
+
+		if (!isCache) {
+			std::cout << "tell me how \n";
+			globalVertices.reserve(totalSceneVertices);
+			globalIndices.reserve(totalSceneIndices);
+			vertexExtractor(mesh, classReference);
+			indexExtractor(mesh, classReference, globalVertexOffsetTracker);
+		}
+
+		size_t meshVertexCount = mesh->mNumVertices;
+
+		size_t meshIndicesCount = 0;
+		for (unsigned int i = 0; i < mesh->mNumFaces; i++) {
+			meshIndicesCount += mesh->mFaces[i].mNumIndices;
+		}
+
+		modelFileParse(scene, mesh, meshVertexCount, globalVertices, indexType, globalIndices, 
+			classReference, i, globalVertexOffsetTracker);
+		classReference.meshData.meshOffset.push_back(globalIndexOffsetTracker);
+		classReference.meshData.indexCount.push_back(meshIndicesCount);
+
+		std::cout << globalVertexOffsetTracker << " and size: " << globalVertices.size() << "\n";
+		std::cout << "in modelLoad: " << classReference.vertexCount << "\n";
+		//std::cout << "in modelLoad mesh vertex: " << meshVertexCount << "\n";
+
+
+		globalVertexOffsetTracker += meshVertexCount;
+		globalIndexOffsetTracker += meshIndicesCount;
+
+	}
+
+	processNode(scene->mRootNode, -1, classReference);
+}
+
 // | currently only processes nodes that are bones
 // - make this process the ENTIRE node tree
 void ModelLoad::processNode(aiNode* node, int parentIndex, ItemInterface& classReference)
@@ -397,83 +389,4 @@ void ModelLoad::processNode(aiNode* node, int parentIndex, ItemInterface& classR
 		processNode(node->mChildren[i], parentIndex, classReference);
 	}
 
-}
-
-void ModelLoad::loadModel(const std::string& path, ItemInterface& classReference, const bool isCache) {
-
-	auto& vertexBufferManager = m_Buffer.globalVertexBuffer;
-	auto& indexBufferManager = m_Buffer.globalIndexBuffer;
-	auto& indexCountManager = classReference.meshData.indexCount;
-	auto& globalVertices = m_Buffer.globalVertices;
-	//auto& itemVertices = classReference.meshData.vertices;
-	auto& globalIndices = m_Buffer.globalIndices;
-	//auto& itemIndices = classReference.meshData.indices;
-	VkIndexType indexType = Constants::INDEX_TYPE;
-
-	Assimp::Importer importer;
-
-	const aiScene* scene = importer.ReadFile(
-		path,
-		aiProcess_Triangulate |
-		aiProcess_GenNormals |
-		aiProcess_CalcTangentSpace |
-		aiProcess_JoinIdenticalVertices |
-		aiProcess_FlipUVs |
-		aiProcess_LimitBoneWeights
-	);
-
-	if (!scene || !scene->HasMeshes()) {
-		throw std::runtime_error(importer.GetErrorString());
-	}
-	classReference.materialData.itemMaterials.resize(scene->mNumMaterials);
-
-	uint32_t globalVertexOffset = static_cast<uint32_t>(globalVertices.size());
-
-	size_t totalSceneVertices = 0;
-	size_t totalSceneIndices = 0;
-
-	for (uint32_t i = 0; i < scene->mNumMeshes; i++) {
-		totalSceneVertices += scene->mMeshes[i]->mNumVertices;
-		totalSceneIndices += scene->mMeshes[i]->mNumFaces * 3;
-	}
-
-	globalVertices.reserve(totalSceneVertices);
-	globalIndices.reserve(totalSceneIndices);
-
-	// | For cache
-	//itemVertices.resize(scene->mNumMeshes);
-	//itemIndices.resize(scene->mNumMeshes);
-
-	std::cout << "chulsami\n";
-	for (uint32_t i = 0; i < scene->mNumMeshes; i++) {
-
-		aiMesh* mesh = scene->mMeshes[i];
-
-		size_t meshVertexCount = mesh->mNumVertices;
-		classReference.meshData.vertexCount.push_back(meshVertexCount);
-
-		uint32_t globalIndexOffset = static_cast<uint32_t>(globalIndices.size());
-
-		// | zero because we offset globalIndices instead
-		classReference.meshData.vertexOffset.push_back(0);
-
-		if (!isCache) {
-			vertexExtractor(mesh, classReference, globalVertexOffset);
-			indexExtractor(mesh, globalVertexOffset);
-		}
-
-		modelFileParse(scene, mesh, meshVertexCount, globalVertices, indexType, globalIndices, 
-			classReference, i, globalVertexOffset);
-		
-
-		classReference.meshData.meshOffset.push_back(globalIndexOffset);
-		classReference.meshData.indexCount.push_back(globalIndices.size() - globalIndexOffset);
-
-		globalVertexOffset += meshVertexCount;
-		globalIndexOffset += globalIndices.size();
-
-	}
-	std::cout << "valakajala\n";
-
-	processNode(scene->mRootNode, -1, classReference);
 }

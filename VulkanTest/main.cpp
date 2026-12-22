@@ -60,29 +60,9 @@
 #include <cmath>
 #include <memory>
 
-const uint32_t WIDTH = 800;
-const uint32_t HEIGHT = 600;
-const int MAX_FRAMES_IN_FLIGHT = Constants::MAX_FRAMES_IN_FLIGHT;
 
-const bool enableValidationLayers = Constants::enableValidationLayers;
-
-
-// | unknown thing that I'm too scared to touch
-namespace std {
-	template<> struct hash<Vertex> {
-		size_t operator()(Vertex const& vertex) const {
-			return ((hash<glm::vec3>()(vertex.pos) ^
-				(hash<glm::vec3>()(vertex.color) << 1)) >> 1) ^
-				(hash<glm::vec2>()(vertex.texCoord) << 1);
-		}
-	};
-}
-
-
-// | Camera stuff (necessary to be declared here)
 Camera g_Camera{};
 
-// | raw ptr
 std::vector<ItemInterface*> items;
 
 class HelloTriangleApplication
@@ -140,7 +120,7 @@ private:
 	std::unique_ptr<Texture> m_Texture = nullptr;
 
 	std::unique_ptr<Triangle> m_Triangle = nullptr;
-	std::unique_ptr<CozyHouse> m_CozyHouse = nullptr;
+	//std::unique_ptr<CozyHouse> m_CozyHouse = nullptr;
 	std::unique_ptr<Home> m_Home = nullptr;
 	std::unique_ptr<SilentHill3Game> m_SilentHill3Game = nullptr;
 	std::unique_ptr<StringLight> m_StringLight = nullptr;
@@ -181,7 +161,7 @@ private:
 
 	void initVulkan()
 	{
-		if (enableValidationLayers && !ValidationLayers::checkValidationLayerSupport())
+		if (Constants::enableValidationLayers && !ValidationLayers::checkValidationLayerSupport())
 		{
 			throw std::runtime_error("validation layers requested. but not available!");
 		}
@@ -237,7 +217,7 @@ private:
 			m_devices->graphicsQueue, *m_Buffer, *m_CommandBuffer, *m_Texture, *m_Animation);
 
 		m_Triangle = std::make_unique<Triangle>();
-		m_CozyHouse = std::make_unique<CozyHouse>(m_devices->device, m_devices->physicalDevice);
+		//m_CozyHouse = std::make_unique<CozyHouse>(m_devices->device, m_devices->physicalDevice);
 		m_Home = std::make_unique<Home>();
 		m_SilentHill3Game = std::make_unique<SilentHill3Game>(m_devices->device, m_devices->physicalDevice);
 		m_StringLight = std::make_unique<StringLight>(m_devices->device, m_devices->physicalDevice);
@@ -246,7 +226,7 @@ private:
 		m_Skeleton = std::make_unique<Skeleton>(m_devices->device, m_devices->physicalDevice);
 
 		items.push_back(m_Home.get());
-		items.push_back(m_CozyHouse.get());
+		//items.push_back(m_CozyHouse.get());
 		items.push_back(m_SilentHill3Game.get());
 		items.push_back(m_StringLight.get());
 		items.push_back(m_Table.get());
@@ -395,7 +375,7 @@ private:
 		createInfo.ppEnabledExtensionNames = extensions.data();
 
 		VkDebugUtilsMessengerCreateInfoEXT debugCreateInfo{};
-		if (enableValidationLayers)
+		if (Constants::enableValidationLayers)
 		{
 			createInfo.enabledLayerCount = static_cast<uint32_t>(Constants::validationLayers.size());
 			createInfo.ppEnabledLayerNames = Constants::validationLayers.data();
@@ -430,7 +410,7 @@ private:
 
 		modelLoadPath("models/houseofmusic.glb", *m_Home);
 		
-		modelLoadPath("models/cozy_house/cozy_houseGLB/cozy_house.glb", * m_CozyHouse);
+		//modelLoadPath("models/cozy_house/cozy_houseGLB/cozy_house.glb", * m_CozyHouse);
 		
 		modelLoadPath("models/silent-hill-3-ps2-game-cover/source/SilentHill3ps2Game.glb", *m_SilentHill3Game);
 		
@@ -445,31 +425,41 @@ private:
 		// | AFTER we've loaded all models
 		m_Buffer->createIndexAndVertexBuffer();
 
+
 	}
 
 	void modelLoadPath(const std::string path, ItemInterface& item) {
 
-		// | Temporarily commented out.
-		// | This is a Cache check
-		std::string cachePath = path + ".cache";
-		if (m_Cache->cacheExists(cachePath)) {
-			m_Cache->loadCache(path, cachePath, item);
-		  m_ModelLoad->loadModel(path, item, true);
-		}
-		else {
-			m_ModelLoad->loadModel(path, item, false);
-			int meshOffset = 0; // | temporarily zeroed
-			std::cout << "before cache write\n";
-			m_Cache->writeCache(path, cachePath, item, meshOffset);
-			std::cout << "after the cache write\n";
-		}
+		//
+		// // currently this cache path is fucked. 
+		// // if thee haveth balls, I grant thy sword
+		// 
+		// | if true, deletes all cache files
+		//const bool deleteCache = false;
+		//std::string cachePath = path + ".cache";
 
-		//m_ModelLoad->loadModel(path, item);
+		//if (deleteCache)
+		//	m_Cache->deleteCache(cachePath);
+		//if (m_Cache->cacheExists(cachePath)) {
+		//	//std::cout << "insjsjsjs" << "\n";
+		//	m_Cache->loadCache(path, cachePath, item);
+		//	const bool isCache = true;
+		//	m_ModelLoad->loadModel(path, item, isCache);
+		//}
+		//else {
+		//	const bool isCache = false;
+		//	//std::cout << "cache path: " << cachePath << "\n" << "real path: " << path << "\n";
+		//	m_ModelLoad->loadModel(path, item, isCache);
+		//	m_Cache->writeCache(path, cachePath, item);
+
+		//}
+
+		const bool cache = false;
+		m_ModelLoad->loadModel(path, item, cache);
 	}
 
 	// creates descriptor sets for models
 	void createDescriptorSets() {
-
 
 		uint32_t materialsSize = 0;
 		for (auto* item : items) {
@@ -587,7 +577,7 @@ private:
 		else if (result != VK_SUCCESS)
 			throw std::runtime_error("failed to present swap chain image");
 
-		g_currentFrame = (g_currentFrame + 1) % MAX_FRAMES_IN_FLIGHT;
+		g_currentFrame = (g_currentFrame + 1) % Constants::MAX_FRAMES_IN_FLIGHT;
 
 	}
 
@@ -650,7 +640,7 @@ private:
 	{ 
 		m_SwapChain->cleanupSwapChain(*m_AttachmentManager);
 
-		for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+		for (size_t i = 0; i < Constants::MAX_FRAMES_IN_FLIGHT; i++) {
 			vkDestroyBuffer(*m_device, m_UniformBuffer->uniformBuffers[i], nullptr);
 			vkFreeMemory(*m_device, m_UniformBuffer->uniformBuffersMemory[i], nullptr);
 		}
@@ -673,7 +663,7 @@ private:
 		vkDestroyPipelineLayout(*m_device, m_GraphicsPipeline->pipelineLayout, nullptr);
 		vkDestroyRenderPass(*m_device, m_RenderPass->renderPass, nullptr);
 
-		for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+		for (size_t i = 0; i < Constants::MAX_FRAMES_IN_FLIGHT; i++) {
 			vkDestroySemaphore(*m_device, m_SwapChain->imageAvailableSemaphores[i], nullptr);
 			vkDestroySemaphore(*m_device, m_SwapChain->renderFinishedSemaphores[i], nullptr);
 			vkDestroyFence(*m_device, m_SwapChain->inFlightFences[i], nullptr);
@@ -683,7 +673,7 @@ private:
 
 		vkDestroyDevice(*m_device, nullptr);
 
-		if (enableValidationLayers)
+		if (Constants::enableValidationLayers)
 			m_ValidationLayers->DestroyDebugUtilsMessengerEXT(instance, m_ValidationLayers->debugMessenger, nullptr);
 
 		vkDestroySurfaceKHR(instance, surface, nullptr);

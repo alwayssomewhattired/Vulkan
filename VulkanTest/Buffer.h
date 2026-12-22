@@ -37,6 +37,11 @@ public:
 	std::vector<Vertex> globalVertices;
 	std::vector<uint32_t> globalIndices;
 
+	// | holds current vertex offset wheh processing files
+	uint32_t globalVertexOffsetTracker = 0;
+	uint32_t globalIndexOffsetTracker = 0;
+
+
 	VkBuffer materialSSBO;
 	VkDeviceMemory materialSSBOMemory;
 

@@ -2,6 +2,8 @@
 
 #include "Buffer.h"
 
+// - big takeaway.... this cache doesn't make anything faster
+
 Cache::Cache(Buffer& buffer, Animator& animator) : m_Buffer(buffer), m_Animator(animator) {}
 
 void Cache::writeCache(std::string originalPath, std::string cachePath, ItemInterface& item) {
@@ -11,10 +13,9 @@ void Cache::writeCache(std::string originalPath, std::string cachePath, ItemInte
 	CacheHeader header{};
 	header.magic = 0x4D4F444C;
 	header.sourceHash = Utils::hashFile(cachePath);
-	std::cout << "ketchup\n";
-	header.vertexCount = static_cast<uint64_t>(m_Buffer.globalVertices.size());
-	std::cout << "mustard\n";
-	header.indexCount = m_Buffer.globalIndices.size();
+	header.vertexCount = item.vertexCount;
+	std::cout << "writing header vertex count: " << item.vertexCount << "\n";
+	header.indexCount = item.indexCount;
 	header.meshCount = item.meshData.meshOffset.size();
 
 	uint64_t offset = sizeof(CacheHeader);
@@ -28,6 +29,11 @@ void Cache::writeCache(std::string originalPath, std::string cachePath, ItemInte
 	header.meshOffset = offset;
 	offset += header.meshCount * sizeof(MeshEntry);
 
+	header.center = CacheVec3{ item.center.x,item.center.y,item.center.z },
+	header.extents = CacheVec3{ item.extents.x,item.extents.y,item.extents.z },
+
+	out.write((char*)&header, sizeof(CacheHeader));
+
 	out.write(
 		(char*)m_Buffer.globalVertices.data(),
 		header.vertexCount * sizeof(Vertex)
@@ -38,24 +44,10 @@ void Cache::writeCache(std::string originalPath, std::string cachePath, ItemInte
 		header.indexCount * sizeof(uint32_t)
 	);
 
-	header.center.x = item.center.x;
-	header.center.y = item.center.y;
-	header.center.z = item.center.z;
-
-	header.extents.x = item.extents.x;
-	header.extents.y = item.extents.y;
-	header.extents.z = item.extents.z;
-
-	out.write(
-		(char*)&item.center, sizeof(CacheVec3));
-	out.write(
-		(char*)&item.extents, sizeof(CacheVec3));
-
 	for (size_t i = 0; i < header.meshCount; i++) {
 		MeshEntry meshEntry{};
 		meshEntry.meshIndex = header.meshOffset;
-		meshEntry.indexCount = header.meshCount;
-		//meshEntry.materialIndex = item.materialData.materialIndices[i];
+		meshEntry.indexCount = header.indexCount;
 
 		out.write((char*)&meshEntry, sizeof(meshEntry));
 	}
@@ -67,12 +59,14 @@ void Cache::loadCache(std::string originalPath, std::string cachePath, ItemInter
 
 	CacheHeader header;
 	in.read((char*)&header, sizeof(header));
-
 	// - fill in global heavy-data
 	// - fill in item meta data
+	m_Buffer.globalIndexOffsetTracker += header.indexCount;
+	std::cout << "header vertex count: " << header.vertexCount << "\n";
 	m_Buffer.globalVertices.reserve(header.vertexCount);
 	m_Buffer.globalIndices.reserve(header.indexCount);
-
+	//std::cout << header.indexCount << "\n";
+	//std::cout << header.vertexOffset << "\n";
 	in.seekg(header.vertexOffset);
 	in.read(
 		(char*)m_Buffer.globalVertices.data(), 
@@ -120,8 +114,6 @@ bool Cache::cacheExists(const std::string path) {
 	std::ifstream in(path, std::ios::binary);
 	CacheHeader header{};
 	in.read((char*)&header, sizeof(header));
-	std::cout << header.magic << "\n";
-	std::cout << path << "\n";
 	if (header.magic != 0x4D4F444C)
 		throw std::runtime_error("Invalid cache file");
 
@@ -129,6 +121,15 @@ bool Cache::cacheExists(const std::string path) {
 		throw std::runtime_error("Cache version is wrong");
 
 	uint64_t currentHash = Utils::hashFile(path);
+	//std::cout << currentHash << " and header: " << header.sourceHash << "\n";
+	const bool isSameHash = currentHash == header.sourceHash;
+	//std::cout << isSameHash << "\n";
 
-	return currentHash == header.sourceHash;
+	return isSameHash;
+}
+
+void Cache::deleteCache(const std::string cachePath)
+{
+	if (!std::filesystem::remove(cachePath))
+		printf("File not found");
 }

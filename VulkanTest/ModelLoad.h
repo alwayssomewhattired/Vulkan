@@ -54,8 +54,8 @@ private:
 
 	void addBoneWeight(Vertex& v, int boneID, float weight);
 	void processNode(aiNode* node, int parentIndex, ItemInterface& classReference);
-	void vertexExtractor(aiMesh* mesh, ItemInterface& item, const uint32_t globalVertexOffset);
-	void indexExtractor(aiMesh* mesh, const uint32_t globalVertexOffset);
+	void vertexExtractor(aiMesh* mesh, ItemInterface& item);
+	void indexExtractor(aiMesh* mesh, ItemInterface& item, uint32_t currentGlobalVerticesSize);
 
 	//void uploadToGPU();
 
