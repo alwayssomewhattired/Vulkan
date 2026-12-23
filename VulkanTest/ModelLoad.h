@@ -12,7 +12,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "items/ItemInterface.h"
+#include "items/EntityInterface.h"
 #include "Vertex.hpp"
 #include "Buffer.h"
 #include "CommandBuffer.h"
@@ -32,7 +32,7 @@ public:
 
 	// | loads model into assimp 
 	// | fills in item class AND cache
-	void loadModel(const std::string& path, ItemInterface& classReference, const bool isCache);
+	void loadModel(const std::string& path, EntityInterface& classReference, const bool isCache);
 	
 
 private:
@@ -49,13 +49,13 @@ private:
 
 	void modelFileParse(const aiScene* scene, aiMesh* mesh, size_t& vertexCount, 
 		std::vector<Vertex>& vertices,
-		VkIndexType& indexType, std::vector<uint32_t>& indices, ItemInterface& classReference, const uint32_t meshOffset,
+		VkIndexType& indexType, std::vector<uint32_t>& indices, EntityInterface& classReference, const uint32_t meshOffset,
 		const uint32_t globalVertexOffset);
 
 	void addBoneWeight(Vertex& v, int boneID, float weight);
-	void processNode(aiNode* node, int parentIndex, ItemInterface& classReference);
-	void vertexExtractor(aiMesh* mesh, ItemInterface& item);
-	void indexExtractor(aiMesh* mesh, ItemInterface& item, uint32_t currentGlobalVerticesSize);
+	void processNode(aiNode* node, int parentIndex, EntityInterface& classReference);
+	void vertexExtractor(aiMesh* mesh, EntityInterface& item);
+	void indexExtractor(aiMesh* mesh, EntityInterface& item, uint32_t currentGlobalVerticesSize);
 
 	//void uploadToGPU();
 

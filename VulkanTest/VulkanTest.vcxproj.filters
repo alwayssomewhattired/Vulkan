@@ -123,6 +123,9 @@
     <ClCompile Include="Cache.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Engine.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="shaders\shader.vert" />
@@ -157,7 +160,7 @@
     <ClInclude Include="items\Home.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="items\ItemInterface.h">
+    <ClInclude Include="items\EntityInterface.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="HostToDevice.h">
@@ -260,6 +263,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="utils\Hash.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

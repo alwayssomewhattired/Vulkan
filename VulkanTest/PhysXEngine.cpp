@@ -122,7 +122,7 @@ void PhysXEngine::readTransforms(glm::vec3& cameraPosition) {
 
 
 // | impassable object collider
-void PhysXEngine::boxCollider(ItemInterface& classReference) {
+void PhysXEngine::boxCollider(EntityInterface& classReference) {
 	glm::mat4& model = classReference.modelMatrix.model;
 	glm::vec3 pos = glm::vec3(model[3]);
 

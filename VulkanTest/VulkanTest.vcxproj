@@ -140,6 +140,7 @@
     <ClCompile Include="Camera.cpp" />
     <ClCompile Include="CommandBuffer.cpp" />
     <ClCompile Include="CommandPool.cpp" />
+    <ClCompile Include="Engine.cpp" />
     <ClCompile Include="items\Computer.cpp" />
     <ClCompile Include="items\CozyHouse.cpp" />
     <ClCompile Include="descriptor_sets\DescriptorSet.cpp" />
@@ -188,6 +189,7 @@
     <ClInclude Include="CommandBuffer.h" />
     <ClInclude Include="CommandPool.h" />
     <ClInclude Include="descriptor_sets\MaterialDescriptorSet.hpp" />
+    <ClInclude Include="Engine.h" />
     <ClInclude Include="items\Computer.h" />
     <ClInclude Include="Constants.h" />
     <ClInclude Include="items\CozyHouse.h" />
@@ -202,7 +204,7 @@
     <ClInclude Include="Initialize.h" />
     <ClInclude Include="Interface.h" />
     <ClInclude Include="items\Home.h" />
-    <ClInclude Include="items\ItemInterface.h" />
+    <ClInclude Include="items\EntityInterface.h" />
     <ClInclude Include="items\SilentHill3Game.h" />
     <ClInclude Include="Mesh.hpp" />
     <ClInclude Include="ModelLoad.h" />

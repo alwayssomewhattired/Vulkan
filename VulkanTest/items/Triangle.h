@@ -13,14 +13,14 @@
 #include <string>
 #include <chrono>
 
-#include "ItemInterface.h"
+#include "EntityInterface.h"
 #include "../Vertex.hpp"
 #include "../glm_config.h"
 #include "../Texture.h"
 #include "../GPUTexture.h"
 #include "../PhysXEngine.h"
 
-class Triangle : public ItemInterface
+class Triangle : public EntityInterface
 {
 
 public:

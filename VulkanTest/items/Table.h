@@ -5,7 +5,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "ItemInterface.h"
+#include "EntityInterface.h"
 #include "../Texture.h"
 #include "../GPUTexture.h"
 #include "../PhysXEngine.h"
@@ -18,7 +18,7 @@
 #include <chrono>
 
 
-class Table : public ItemInterface {
+class Table : public EntityInterface {
 
 	public:
 		Table(VkDevice& device, VkPhysicalDevice& physicalDevice);

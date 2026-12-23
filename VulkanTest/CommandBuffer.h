@@ -15,7 +15,7 @@ class SwapChain;
 	class CommandPool;
 	class GraphicsPipeline;
 	class RenderTarget;
-	class ItemInterface;
+	class EntityInterface;
 	class Home;
 	class SilentHill3Game;
 	class DescriptorSet;
@@ -34,9 +34,9 @@ public:
 	void createCommandBuffers(CommandPool& commandPool);
 
 	void recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex, VkRenderPass& renderPass,
-		GraphicsPipeline& graphicsPipeline, std::vector<ItemInterface*>& items, DescriptorSet& descriptorSet, 
+		GraphicsPipeline& graphicsPipeline, std::vector<EntityInterface*>& items, DescriptorSet& descriptorSet, 
 		const uint32_t currentFrame,
-		VkImage& storageImage, ItemInterface& triangleClass, UniformBuffer& uniformBuffer, 
+		VkImage& storageImage, EntityInterface& triangleClass, UniformBuffer& uniformBuffer, 
 		MaterialDescriptorSet& materialDescriptorSet, Buffer& buffer);
 
 	std::vector<VkCommandBuffer> commandBuffers;

@@ -33,7 +33,7 @@
 #include "Callbacks.h"
 #include "PhysXEngine.h"
 #include "Cache.h"
-#include "items/ItemInterface.h"
+#include "items/EntityInterface.h"
 #include "items/Triangle.h"
 #include "items/Home.h"
 #include "items/SilentHill3Game.h"
@@ -63,7 +63,7 @@
 
 Camera g_Camera{};
 
-std::vector<ItemInterface*> items;
+std::vector<EntityInterface*> entities;
 
 class HelloTriangleApplication
 {
@@ -151,10 +151,6 @@ private:
 
 	VkInstance instance;
 
-	// - what even is this and why is it here?
-	VkBuffer indexBuffer;
-	VkDeviceMemory indexBufferMemory;
-
 	uint32_t g_currentFrame = 0;
 	bool framebufferResized = false;
 
@@ -225,13 +221,13 @@ private:
 		m_Computer = std::make_unique<Computer>(m_devices->device, m_devices->physicalDevice);
 		m_Skeleton = std::make_unique<Skeleton>(m_devices->device, m_devices->physicalDevice);
 
-		items.push_back(m_Home.get());
+		entities.push_back(m_Home.get());
 		//items.push_back(m_CozyHouse.get());
-		items.push_back(m_SilentHill3Game.get());
-		items.push_back(m_StringLight.get());
-		items.push_back(m_Table.get());
-		items.push_back(m_Computer.get());
-		items.push_back(m_Skeleton.get());
+		entities.push_back(m_SilentHill3Game.get());
+		entities.push_back(m_StringLight.get());
+		entities.push_back(m_Table.get());
+		entities.push_back(m_Computer.get());
+		entities.push_back(m_Skeleton.get());
 
 		m_SwapChain->createSwapChain();
 		m_SwapChain->createImageViews(*m_Image);
@@ -258,9 +254,9 @@ private:
 
 		createModel();
 
-		m_Buffer->createSSBO(m_Texture->globalItemMaterials);
+		m_Buffer->createSSBO(m_Texture->globalMaterials);
 
-		for (auto& item : items) {
+		for (auto& item : entities) {
 			m_Animation->initialize(*item);
 			if (item->hasCollision) {
 				item->updatePC();
@@ -290,7 +286,7 @@ private:
 
 	// | Begin Callbacks block
 	// | These need to be in here because
-	// | they reference the main class
+	// | they reference the HelloTriangleApplication
 	// | trust me, do not move them...
 	// | Some are static because they have to be
 
@@ -305,7 +301,7 @@ private:
 		app->framebufferResized = true;
 	}
 
-	// | This has all the parameters that are allowed
+	//// | This has all the parameters that are allowed
 	static void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
 
 		auto& firstMouse = g_Camera.firstMouse;
@@ -428,7 +424,7 @@ private:
 
 	}
 
-	void modelLoadPath(const std::string path, ItemInterface& item) {
+	void modelLoadPath(const std::string path, EntityInterface& item) {
 
 		//
 		// // currently this cache path is fucked. 
@@ -462,13 +458,13 @@ private:
 	void createDescriptorSets() {
 
 		uint32_t materialsSize = 0;
-		for (auto* item : items) {
+		for (auto* item : entities) {
 
-			materialsSize += item->materialData.itemMaterials.size();
+			materialsSize += item->materialData.materials.size();
 
 		}
 
-		m_descriptorSetLayout->createDescriptorPool(materialsSize, items.size());
+		m_descriptorSetLayout->createDescriptorPool(materialsSize, entities.size());
 
 		m_DescriptorSet->createGlobalDescriptorSets();
 
@@ -495,7 +491,7 @@ private:
 		}
 		else {
 			m_UniformBuffer->updateCameraUniformBuffer(g_currentFrame);
-			for (auto& item : items) {
+			for (auto& item : entities) {
 				item->updatePC();
 
 			}
@@ -525,7 +521,7 @@ private:
 		vkResetCommandBuffer(m_CommandBuffer->commandBuffers[g_currentFrame], 0);
 
 		m_CommandBuffer->recordCommandBuffer(m_CommandBuffer->commandBuffers[g_currentFrame], imageIndex, m_RenderPass->renderPass,
-			*m_GraphicsPipeline, items, *m_DescriptorSet, g_currentFrame, m_StorageImageManager->m_GPUStorageImage.image(), 
+			*m_GraphicsPipeline, entities, *m_DescriptorSet, g_currentFrame, m_StorageImageManager->m_GPUStorageImage.image(), 
 			*m_Triangle, *m_UniformBuffer, *m_MaterialDescriptorSet, *m_Buffer);
 
 		VkSubmitInfo submitInfo{};
@@ -624,7 +620,7 @@ private:
 			m_PhysXEngine->readTransforms(g_Camera.Position);
 			
 			// | animation
-			for (auto& item : items) {
+			for (auto& item : entities) {
 				m_Animation->update(deltaTime, *item);
 				m_Buffer->updateBonesSSBO(m_Animation->globalBoneMatrices);
 			}
@@ -653,8 +649,8 @@ private:
 		vkDestroyDescriptorSetLayout(*m_device, m_descriptorSetLayout->mandelbulbComputedescriptorSetLayout, nullptr);
 		vkDestroyDescriptorSetLayout(*m_device, m_descriptorSetLayout->mandelbulbGraphicsdescriptorSetLayout, nullptr);
 
-		vkDestroyBuffer(*m_device, indexBuffer, nullptr);
-		vkFreeMemory(*m_device, indexBufferMemory, nullptr);
+		//vkDestroyBuffer(*m_device, indexBuffer, nullptr);
+		//vkFreeMemory(*m_device, indexBufferMemory, nullptr);
 
 		//vkDestroyBuffer(*m_device, m_Triangle->vertexBuffer()[0], nullptr);
 		//vkFreeMemory(*m_device, m_Triangle->vertexMemory()[0], nullptr);

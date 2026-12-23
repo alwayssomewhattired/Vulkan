@@ -5,7 +5,7 @@
 
 #include "animation/AnimatorStruct.h"
 #include "Vertex.hpp"
-#include "items/ItemInterface.h"
+#include "items/EntityInterface.h"
 #include "Buffer.h"
 #include "Animator.h"
 #include "utils/Hash.hpp"
@@ -60,8 +60,8 @@ public:
 
 
 
-	void loadCache(std::string originalPath, std::string cachePath, ItemInterface& item);
-	void writeCache(std::string originalPath, std::string cachePath, ItemInterface& item);
+	void loadCache(std::string originalPath, std::string cachePath, EntityInterface& item);
+	void writeCache(std::string originalPath, std::string cachePath, EntityInterface& item);
 	bool cacheExists(const std::string path);
 	void deleteCache(const std::string cachePath);
 

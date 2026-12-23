@@ -177,12 +177,12 @@ void Buffer::createVertexBuffer(const std::vector<Vertex>& triangleVertices,
 }
 
 // | material ssbo
-void Buffer::createSSBO(std::vector<Texture::ItemMaterial>& globalItemMaterials)
+void Buffer::createSSBO(std::vector<Texture::Material>& globalMaterials)
 {
 
 	VkBuffer stagingBuffer;
 	VkDeviceMemory stagingBufferMemory;
-	VkDeviceSize bufferSize = sizeof(Texture::ItemMaterial) * globalItemMaterials.size();
+	VkDeviceSize bufferSize = sizeof(Texture::Material) * globalMaterials.size();
 	void* data;
 
 	createBuffer(bufferSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
@@ -190,7 +190,7 @@ void Buffer::createSSBO(std::vector<Texture::ItemMaterial>& globalItemMaterials)
 		stagingBuffer, stagingBufferMemory);
 
 	vkMapMemory(m_Devices.device, stagingBufferMemory, 0, bufferSize, 0, &data);
-	memcpy(data, globalItemMaterials.data(), (size_t)bufferSize);
+	memcpy(data, globalMaterials.data(), (size_t)bufferSize);
 	vkUnmapMemory(m_Devices.device, stagingBufferMemory);
 
 	createBuffer(bufferSize, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,

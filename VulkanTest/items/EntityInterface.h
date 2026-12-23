@@ -14,13 +14,13 @@
 #include "../Texture.h"
 #include "../animation/AnimatorStruct.h"
 
-class Item {
+class Entity {
 public:
 	std::vector<VkBuffer> vertexBuffers;
 };
 
 // | blueprint for all items
-struct ItemInterface {
+struct EntityInterface {
 
 	// | per mesh data
 	// | 
@@ -51,7 +51,7 @@ struct ItemInterface {
 	struct MaterialData {
 
 		// | item-owned materials
-		std::vector<Texture::ItemMaterial> itemMaterials;
+		std::vector<Texture::Material> materials;
 
 		std::string optionalTexturePath;
 
@@ -63,7 +63,7 @@ struct ItemInterface {
 		std::vector<VkDeviceMemory> materialUniformBuffersMemory;
 		std::vector<void*> materialUniformBuffersMapped;
 
-		// | indices to globalItemMaterials
+		// | indices to globalMaterials
 		std::vector<uint32_t> materialIndices;
 	};
 
@@ -102,5 +102,5 @@ struct ItemInterface {
 	glm::vec3 center;
 	glm::vec3 extents;
 
-	virtual ~ItemInterface() = default;
+	virtual ~EntityInterface() = default;
 };

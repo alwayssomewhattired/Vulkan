@@ -3,7 +3,7 @@
 #include "DescriptorSetLayout.h"
 #include "../Devices.h"
 #include "../UniformBuffer.h"
-#include "../items/ItemInterface.h"
+#include "../items/EntityInterface.h"
 #include "../StorageImageManager.h"
 #include "../Texture.h"
 
@@ -64,7 +64,7 @@ void DescriptorSet::createGlobalDescriptorSets() {
 // | material descriptor set creator
 void DescriptorSet::createMeshMaterialDescriptorSet(VkBuffer& materialSSBO) {
 
-	const auto& textures = m_Texture.globalItemMaterials;
+	const auto& textures = m_Texture.globalMaterials;
 	VkDescriptorSetLayout& meshMaterialDescriptorSetLayout = m_descriptorSetLayout.meshMaterialDescriptorSetLayout;
 
 	VkDescriptorSetAllocateInfo allocInfo{};

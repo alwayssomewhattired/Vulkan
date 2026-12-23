@@ -5,7 +5,7 @@
 #include "CommandPool.h"
 #include "GraphicsPipeline.h"
 #include "RenderTarget.h"
-#include "items/ItemInterface.h"
+#include "items/EntityInterface.h"
 #include "items/Home.h"
 #include "items/SilentHill3Game.h"
 #include "descriptor_sets/DescriptorSet.h"
@@ -65,8 +65,8 @@ void CommandBuffer::createCommandBuffers(CommandPool& commandPool) {
 }
 
 void CommandBuffer::recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex, VkRenderPass& renderPass,
-	GraphicsPipeline& graphicsPipeline, std::vector<ItemInterface*>& items, DescriptorSet& descriptorSet, 
-	const uint32_t currentFrame, VkImage& storageImage, ItemInterface& triangleClass, UniformBuffer& uniformBuffer,
+	GraphicsPipeline& graphicsPipeline, std::vector<EntityInterface*>& items, DescriptorSet& descriptorSet, 
+	const uint32_t currentFrame, VkImage& storageImage, EntityInterface& triangleClass, UniformBuffer& uniformBuffer,
 	MaterialDescriptorSet& _materialDescriptorSet, Buffer& buffer) {
 
 	VkCommandBufferBeginInfo beginInfo{};

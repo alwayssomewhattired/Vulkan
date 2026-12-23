@@ -6,7 +6,7 @@
 //#include <glm/gtc/quaternion.hpp>
 //#include <glm/gtc/matrix_transform.hpp>
 
-#include "items/ItemInterface.h"
+#include "items/EntityInterface.h"
 #include "animation/AnimatorStruct.h"
 
 #include <vector>
@@ -18,8 +18,8 @@ public:
 
 	Animator();
 
-	void initialize(ItemInterface& item);
-	void update(float deltaTime, ItemInterface& item);
+	void initialize(EntityInterface& item);
+	void update(float deltaTime, EntityInterface& item);
 
 	AnimatorStruct::GlobalSkeleton globalSkeleton{};
 	std::vector<glm::mat4> globalBoneMatrices;
@@ -31,9 +31,9 @@ private:
 	glm::quat InterpolateRotation(const AnimatorStruct::AnimatorChannel& channel, float time);
 	glm::vec3 InterpolateScale(const AnimatorStruct::AnimatorChannel& channel, float time);
 
-	void computeLocalTransforms(ItemInterface& item);
-	void computeGlobalTransforms(ItemInterface& item);
-	void computeFinalMatrices(ItemInterface& item);
+	void computeLocalTransforms(EntityInterface& item);
+	void computeGlobalTransforms(EntityInterface& item);
+	void computeFinalMatrices(EntityInterface& item);
 
 };
 

@@ -5,7 +5,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "ItemInterface.h"
+#include "EntityInterface.h"
 #include "../Texture.h"
 #include "../GPUTexture.h"
 #include "../PhysXEngine.h"
@@ -18,7 +18,7 @@
 #include <chrono>
 
 
-class SilentHill3Game : public ItemInterface {
+class SilentHill3Game : public EntityInterface {
 public:
 	SilentHill3Game(VkDevice& device, VkPhysicalDevice& physicalDevice);
 

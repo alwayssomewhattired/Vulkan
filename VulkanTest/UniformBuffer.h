@@ -13,9 +13,9 @@
 #include "Constants.h"
 #include "Devices.h"
 #include "SwapChain.h"
-#include "items/ItemInterface.h"
+#include "items/EntityInterface.h"
 
-struct ItemInterface;
+struct EntityInterface;
 
 class UniformBuffer
 {
@@ -24,15 +24,15 @@ public:
 
 	void createUniformBuffers();
 
-	//void createMaterialUniformBuffer(ItemInterface& item);
+	//void createMaterialUniformBuffer(EntityInterface& item);
 
 	void updateCameraUniformBuffer(uint32_t currentImage);
 
-	//void createAnimationUniformBuffer(ItemInterface& item);
+	//void createAnimationUniformBuffer(EntityInterface& item);
 
 	void updateMandelbulbUBO(uint32_t currentImage);
 
-	//void updateAnimationUBO(ItemInterface& item, uint32_t frameIndex);
+	//void updateAnimationUBO(EntityInterface& item, uint32_t frameIndex);
 
 	uint32_t maxPCSize;
 	uint32_t cameraUBOSize;

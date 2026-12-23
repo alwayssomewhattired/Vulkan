@@ -6,7 +6,7 @@
 #include "CommandBuffer.h"
 #include "Constants.h"
 
-#include "Items/ItemInterface.h"
+#include "Items/EntityInterface.h"
 #include "descriptor_sets/MaterialDescriptorSet.hpp"
 
 Texture::Texture(Buffer& buffer, Image& image, Devices& devices, CommandBuffer& commandBuffer, 
@@ -120,8 +120,8 @@ void Texture::createTextureSampler(const uint32_t& mipLevels, GPUTexture& outTex
 		throw std::runtime_error("failed to create texture sampler!");
 }
 
-int Texture::uploadAssimpTextureToVulkan(const aiScene* scene, const aiString& path, ItemInterface& classReference, 
-	const VkFormat& format, Texture::ItemMaterial& gltfMaterial) {
+int Texture::uploadAssimpTextureToVulkan(const aiScene* scene, const aiString& path, EntityInterface& classReference, 
+	const VkFormat& format, Texture::Material& gltfMaterial) {
 
 	GPUTexture gpuTex(m_Devices.device);
 
@@ -182,9 +182,9 @@ int Texture::getOrCreateGpuTexture(
 	const aiScene* scene,
 	aiMaterial* material,
 	aiTextureType type,
-	ItemInterface& classReference,
+	EntityInterface& classReference,
 	VkFormat format,
-	Texture::ItemMaterial& gltfMaterial
+	Texture::Material& gltfMaterial
 	)
 {
 	aiString path;
@@ -200,9 +200,9 @@ void Texture::buildGPUMaterial(
 	const aiScene* scene,
 	aiMaterial* material,
 	unsigned int materialIndex,
-	ItemInterface& classReference, const uint32_t primitiveIdx)
+	EntityInterface& classReference, const uint32_t primitiveIdx)
 {
-	ItemMaterial mat{};
+	Material mat{};
 
 	// | BASE COLOR FACTOR
 
@@ -248,9 +248,9 @@ void Texture::buildGPUMaterial(
 	}
 
 
-	classReference.materialData.itemMaterials[materialIndex] = mat;
-	classReference.materialData.materialIndices.push_back(globalItemMaterials.size());
-	globalItemMaterials.push_back(mat);
+	classReference.materialData.materials[materialIndex] = mat;
+	classReference.materialData.materialIndices.push_back(globalMaterials.size());
+	globalMaterials.push_back(mat);
 }
 
 

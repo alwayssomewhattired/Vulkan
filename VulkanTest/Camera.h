@@ -1,9 +1,16 @@
 #pragma once
 
+#define GLFW_INCLUDE_VULKAN
+#include <GLFW/glfw3.h>
+#define GLFW_EXPOSE_NATIVE_WIN32
+#include <GLFW/glfw3native.h>
+
 #include <cmath>
 //#include <glm/fwd.hpp>
 
+
 #include "glm_config.h"
+#include <functional>
 
 enum class Camera_Movement { FORWARD, BACKWARD, LEFT, RIGHT };
 
@@ -30,6 +37,9 @@ public:
 	void ProcessKeyboard(Camera_Movement dir, float deltaTime);
 
 	void ProcessMouseMovement(float xoffset, float yoffset, bool constrainPitch = true);
+
+	// | This has all the parameters that are allowed
+	std::function<void()> mouse_callback(GLFWwindow* window, double xpos, double ypos);
 
 	struct CameraUBO {
 		glm::mat4 view;

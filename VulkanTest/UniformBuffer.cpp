@@ -1,5 +1,5 @@
 #include "UniformBuffer.h"
-#include "items/ItemInterface.h"
+#include "items/EntityInterface.h"
 #include <iostream>
 
 
@@ -92,12 +92,12 @@ void UniformBuffer::createUniformBuffers() {
 	}
 }
 
-//void UniformBuffer::createMaterialUniformBuffer(ItemInterface& item)
+//void UniformBuffer::createMaterialUniformBuffer(EntityInterface& item)
 //{
 //
 //
-//	size_t uboSize = sizeof(ItemInterface::MaterialUBO);
-//	size_t numMaterials = item.materialData.itemMaterials.size();
+//	size_t uboSize = sizeof(EntityInterface::MaterialUBO);
+//	size_t numMaterials = item.materialData.materials.size();
 //
 //	std::vector<VkBuffer>& uniformBuffers = item.materialData.materialUniformBuffers;
 //	std::vector<VkDeviceMemory>& uniformBuffersMemory = item.materialData.materialUniformBuffersMemory;
@@ -142,16 +142,16 @@ void UniformBuffer::createUniformBuffers() {
 //				throw std::runtime_error("failed to map material UBO memory");
 //			}
 //
-//			ItemInterface::MaterialUBO materialUBO{};
-//			materialUBO.baseColorFactor = item.materialData.itemMaterials[i].baseColorFactor;
-//			memcpy(uniformBuffersMapped[idx], &materialUBO, sizeof(ItemInterface::MaterialUBO));
+//			EntityInterface::MaterialUBO materialUBO{};
+//			materialUBO.baseColorFactor = item.materialData.materials[i].baseColorFactor;
+//			memcpy(uniformBuffersMapped[idx], &materialUBO, sizeof(EntityInterface::MaterialUBO));
 //
 //		}
 //
 //	}
 //}
 
-//void UniformBuffer::createAnimationUniformBuffer(ItemInterface& item)
+//void UniformBuffer::createAnimationUniformBuffer(EntityInterface& item)
 //{
 //
 //	size_t uboSize = sizeof(glm::mat4) * Constants::MAX_BONES;
@@ -240,7 +240,7 @@ void UniformBuffer::updateMandelbulbUBO(uint32_t currentImage)
 	memcpy(mandelbulbUniformBuffersMapped[currentImage], &ubo, sizeof(ubo));
 }
 
-//void UniformBuffer::updateAnimationUBO(ItemInterface& item, uint32_t frameIndex)
+//void UniformBuffer::updateAnimationUBO(EntityInterface& item, uint32_t frameIndex)
 //{
 //
 //	void* mapped = item.animationUniformBuffersMapped[frameIndex];

@@ -27,7 +27,7 @@ public:
 	void createVertexBuffer(const std::vector<Vertex>& triangleVertices,
 		std::vector<VkBuffer>& triangleVertexBufferManager,
 		std::vector<VkDeviceMemory>& triangleVertexBufferMemoryManager);
-	void createSSBO(std::vector<Texture::ItemMaterial>& globalItemMaterials);
+	void createSSBO(std::vector<Texture::Material>& globalMaterials);
 	void createBonesSSBO(std::vector<glm::mat4>& globalFinalBoneMatrices);
 	void updateBonesSSBO(const std::vector<glm::mat4>& globalFinalBoneMatrices);
 

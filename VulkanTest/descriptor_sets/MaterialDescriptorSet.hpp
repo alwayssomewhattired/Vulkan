@@ -4,7 +4,7 @@
 #include <vulkan/vulkan_core.h>
 #include <iostream>
 
-#include "../items/ItemInterface.h"
+#include "../items/EntityInterface.h"
 #include "DescriptorSetLayout.h"
 #include "../Devices.h"
 

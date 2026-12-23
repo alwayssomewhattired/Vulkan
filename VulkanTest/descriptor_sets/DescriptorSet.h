@@ -9,7 +9,7 @@ class descriptorSetLayout;
 class Devices;
 class UniformBuffer;
 class StorageImageManager;
-class ItemInterface;
+class EntityInterface;
 class Texture;
 
 class DescriptorSet

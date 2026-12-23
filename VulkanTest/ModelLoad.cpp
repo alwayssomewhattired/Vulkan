@@ -58,7 +58,7 @@ glm::quat ModelLoad::convert(const aiQuaternion& q)
 }
 
 // | modifies indices to match its place in our global buffer
-void ModelLoad::indexExtractor(aiMesh* mesh, ItemInterface& item, uint32_t currentGlobalVerticesSize)
+void ModelLoad::indexExtractor(aiMesh* mesh, EntityInterface& item, uint32_t currentGlobalVerticesSize)
 {
 	auto& globalIndices = m_Buffer.globalIndices;
 
@@ -72,7 +72,7 @@ void ModelLoad::indexExtractor(aiMesh* mesh, ItemInterface& item, uint32_t curre
 
 }
 
-void ModelLoad::vertexExtractor(aiMesh* mesh, ItemInterface& item)
+void ModelLoad::vertexExtractor(aiMesh* mesh, EntityInterface& item)
 {
 	auto& globalVertices = m_Buffer.globalVertices;
 
@@ -153,7 +153,7 @@ void ModelLoad::vertexExtractor(aiMesh* mesh, ItemInterface& item)
 void ModelLoad::modelFileParse(
 	const aiScene* scene, aiMesh* mesh, size_t& vertexCount, 
 	std::vector<Vertex>& globalVertices, VkIndexType& indexType, std::vector<uint32_t>& globalIndices,
-	ItemInterface& classReference, const uint32_t meshOffset, const uint32_t globalVertexOffset) 
+	EntityInterface& classReference, const uint32_t meshOffset, const uint32_t globalVertexOffset) 
 {
 	// | bones
 
@@ -276,7 +276,7 @@ void ModelLoad::addBoneWeight(Vertex& v, int boneID, float weight) {
 	}
 }
 
-void ModelLoad::loadModel(const std::string& path, ItemInterface& classReference, const bool isCache) {
+void ModelLoad::loadModel(const std::string& path, EntityInterface& classReference, const bool isCache) {
 
 	auto& globalVertices = m_Buffer.globalVertices;
 	uint32_t& globalVertexOffsetTracker = m_Buffer.globalVertexOffsetTracker;
@@ -301,7 +301,7 @@ void ModelLoad::loadModel(const std::string& path, ItemInterface& classReference
 	if (!scene || !scene->HasMeshes()) {
 		throw std::runtime_error(importer.GetErrorString());
 	}
-	classReference.materialData.itemMaterials.resize(scene->mNumMaterials);
+	classReference.materialData.materials.resize(scene->mNumMaterials);
 
 	size_t totalSceneVertices = 0;
 	size_t totalSceneIndices = 0;
@@ -326,7 +326,6 @@ void ModelLoad::loadModel(const std::string& path, ItemInterface& classReference
 		classReference.meshData.vertexOffset.push_back(0);
 
 		if (!isCache) {
-			std::cout << "tell me how \n";
 			globalVertices.reserve(totalSceneVertices);
 			globalIndices.reserve(totalSceneIndices);
 			vertexExtractor(mesh, classReference);
@@ -345,10 +344,6 @@ void ModelLoad::loadModel(const std::string& path, ItemInterface& classReference
 		classReference.meshData.meshOffset.push_back(globalIndexOffsetTracker);
 		classReference.meshData.indexCount.push_back(meshIndicesCount);
 
-		std::cout << globalVertexOffsetTracker << " and size: " << globalVertices.size() << "\n";
-		std::cout << "in modelLoad: " << classReference.vertexCount << "\n";
-		//std::cout << "in modelLoad mesh vertex: " << meshVertexCount << "\n";
-
 
 		globalVertexOffsetTracker += meshVertexCount;
 		globalIndexOffsetTracker += meshIndicesCount;
@@ -360,7 +355,7 @@ void ModelLoad::loadModel(const std::string& path, ItemInterface& classReference
 
 // | currently only processes nodes that are bones
 // - make this process the ENTIRE node tree
-void ModelLoad::processNode(aiNode* node, int parentIndex, ItemInterface& classReference)
+void ModelLoad::processNode(aiNode* node, int parentIndex, EntityInterface& classReference)
 {
 
 	auto& boneMap = classReference.skeleton.boneMap;

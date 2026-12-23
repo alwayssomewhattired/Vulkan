@@ -6,7 +6,7 @@
 
 Cache::Cache(Buffer& buffer, Animator& animator) : m_Buffer(buffer), m_Animator(animator) {}
 
-void Cache::writeCache(std::string originalPath, std::string cachePath, ItemInterface& item) {
+void Cache::writeCache(std::string originalPath, std::string cachePath, EntityInterface& item) {
 
 	std::ofstream out(cachePath, std::ios::binary);
 
@@ -53,7 +53,7 @@ void Cache::writeCache(std::string originalPath, std::string cachePath, ItemInte
 	}
 }
 
-void Cache::loadCache(std::string originalPath, std::string cachePath, ItemInterface& item) {
+void Cache::loadCache(std::string originalPath, std::string cachePath, EntityInterface& item) {
 	 
 	std::ifstream in(cachePath, std::ios::binary);
 

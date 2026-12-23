@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Camera.h"
-#include "items/ItemInterface.h"
+#include "items/EntityInterface.h"
 
 #include "PxPhysicsAPI.h"
 #include "glm_config.h"
@@ -21,7 +21,7 @@ public:
 	void stepPhysics(float deltatTime);
 	void readTransforms(glm::vec3& position);
 	void processKeyboard(glm::vec3 cameraOrientation);
-	void boxCollider(ItemInterface& classReference);
+	void boxCollider(EntityInterface& classReference);
 
 
 private:

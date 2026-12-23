@@ -2,7 +2,7 @@
 
 Animator::Animator() {};
 
-void Animator::initialize(ItemInterface& item) {
+void Animator::initialize(EntityInterface& item) {
 	int count = globalSkeleton.bones.size();
 
 	globalBoneMatrices.resize(count);
@@ -77,7 +77,7 @@ glm::vec3 Animator::InterpolateScale(const AnimatorStruct::AnimatorChannel& chan
 	return channel.scales.back().value;
 }
 
-void Animator::computeLocalTransforms(ItemInterface& item)
+void Animator::computeLocalTransforms(EntityInterface& item)
 {
 	const auto boneCount = item.skeleton.count;
 	const auto offset = item.skeleton.offset;
@@ -116,7 +116,7 @@ void Animator::computeLocalTransforms(ItemInterface& item)
 }
 
 
-void Animator::computeGlobalTransforms(ItemInterface& item) {
+void Animator::computeGlobalTransforms(EntityInterface& item) {
 	const auto boneCount = item.skeleton.count;
 	const auto offset = item.skeleton.offset;
 	const auto globalBoneCount = globalSkeleton.bones.size();
@@ -134,7 +134,7 @@ void Animator::computeGlobalTransforms(ItemInterface& item) {
 	}
 }
 
-void Animator::computeFinalMatrices(ItemInterface& item)
+void Animator::computeFinalMatrices(EntityInterface& item)
 {
 	const auto boneCount = item.skeleton.count;
 	const auto offset = item.skeleton.offset;
@@ -147,7 +147,7 @@ void Animator::computeFinalMatrices(ItemInterface& item)
 	}
 }
 
-void Animator::update(float deltaTime, ItemInterface& item) {
+void Animator::update(float deltaTime, EntityInterface& item) {
 
 	if (item.skeleton.count == 0)
 		return;

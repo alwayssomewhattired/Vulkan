@@ -19,7 +19,7 @@ class Image;
 class Buffer;
 class Devices;
 class CommandBuffer;
-class ItemInterface;
+class EntityInterface;
 struct MaterialDescriptorSet;
 
 class Texture
@@ -37,14 +37,14 @@ public:
 	//std::unordered_map<int, int> m_gltfToGpuTexture;
 
 	// - i think this should be non-copyable as well
-	struct ItemMaterial {
+	struct Material {
 		glm::vec4 baseColorFactor;
 		int baseColorTex;
 		int normalTex;
 		int padding[2];
 	};
 
-	std::vector<ItemMaterial> globalItemMaterials{};
+	std::vector<Material> globalMaterials{};
 
 	// | updates outTexture struct. does more than just create images...
 	// | must be called if supplying an independent texture
@@ -59,7 +59,7 @@ public:
 
 	uint32_t mipLevels;
 
-	void buildGPUMaterial(const aiScene* scene, aiMaterial* material, unsigned int materialIndex, ItemInterface& classReference,
+	void buildGPUMaterial(const aiScene* scene, aiMaterial* material, unsigned int materialIndex, EntityInterface& classReference,
 		const uint32_t primitiveIdx);
 
 
@@ -72,11 +72,11 @@ private:
 
 	void createTextureSampler(const uint32_t& mipLevels, GPUTexture& outTex);
 
-	//int uploadGltfTextureToVulkan(tinygltf::Model& model, int& textureIndex, ItemInterface& classReference,
+	//int uploadGltfTextureToVulkan(tinygltf::Model& model, int& textureIndex, EntityInterface& classReference,
 	//	const VkFormat& format);
 
-	int uploadAssimpTextureToVulkan(const aiScene* scene, const aiString& path, ItemInterface& classReference,
-		const VkFormat& format, Texture::ItemMaterial& gltfMaterial);
+	int uploadAssimpTextureToVulkan(const aiScene* scene, const aiString& path, EntityInterface& classReference,
+		const VkFormat& format, Texture::Material& gltfMaterial);
 
 	void createDefaultTextures();
 
@@ -84,9 +84,9 @@ private:
 		const aiScene* scene,
 		aiMaterial* material,
 		aiTextureType type,
-		ItemInterface& classReference,
+		EntityInterface& classReference,
 		VkFormat format,
-		Texture::ItemMaterial& gltfMaterial);
+		Texture::Material& gltfMaterial);
 
 	uint32_t allocateTextureSlot();
 };

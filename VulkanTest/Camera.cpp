@@ -62,6 +62,24 @@
 		}
 	}
 
+	// | This has all the parameters that are allowed
+	//void Camera::mouse_callback(GLFWwindow* window, double xpos, double ypos) {
+
+	//	if (firstMouse) {
+	//		lastX = (float)xpos;
+	//		lastY = (float)ypos;
+	//		firstMouse = false;
+	//	}
+
+	//	float xoffset = (float)xpos - lastX;
+	//	float yoffset = lastY - (float)ypos; // reversed y
+
+	//	lastX = (float)xpos;
+	//	lastY = (float)ypos;
+
+	//	ProcessMouseMovement(xoffset, yoffset);
+	//}
+
 
 
 

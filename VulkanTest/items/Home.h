@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <chrono>
 
-#include "ItemInterface.h"
+#include "EntityInterface.h"
 #include "../Vertex.hpp"
 #include "../glm_config.h"
 #include "../Texture.h"
@@ -14,7 +14,7 @@
 #include "../PhysXEngine.h"
 
 
-class Home : public ItemInterface
+class Home : public EntityInterface
 {
 
 public:
